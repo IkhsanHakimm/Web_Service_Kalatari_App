@@ -1,0 +1,242 @@
+{% extends "admin_base.html" %}
+
+{% block content %}
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">Tari-tarian</h1>
+    <button class="btn btn-primary mb-3" data-toggle="modal" data-target="#addTarianModal">
+        <i class="fas fa-plus"></i> Tambah Tarian
+    </button>
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-dark">Daftar Tari-tarian</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-bordered" width="100%" cellspacing="0">
+                    <thead>
+                        <tr>
+                            <th>Nama Tarian</th>
+                            <th>Kota Asal</th>
+                            <th>Deskripsi</th>
+                            <th>Gambar</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tarian in tarians %}
+                        <tr>
+                            <td>{{ tarian.nama_tarian }}</td>
+                            <td>{{ tarian.kota_asal }}</td>
+                            <td>{{ tarian.deskripsi }}</td>
+                            <td>
+                                {% if tarian.gambar_url %}
+                                <img src="{{ url_for('static', filename='uploads/' ~ tarian.gambar_url) }}" alt="{{ tarian.nama_tarian }}" style="max-width: 100px;">
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="btn btn-sm btn-warning" data-toggle="modal" data-target="#editTarianModal" onclick="openEditTarianModal('{{ tarian._id }}', '{{ tarian.nama_tarian|escape }}', '{{ tarian.deskripsi|escape }}', '{{ tarian.kota_asal|escape }}')">Edit</button>
+                                <button class="btn btn-sm btn-danger" data-toggle="modal" data-target="#deleteTarianModal" onclick="openDeleteTarianModal('{{ tarian._id }}', '{{ tarian.nama_tarian|escape }}')">Hapus</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Tambah Tarian -->
+<div class="modal fade" id="addTarianModal" tabindex="-1" role="dialog" aria-labelledby="addTarianModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('tarian.create') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTarianModalLabel">Tambah Tarian</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="nama_tarian">Nama Tarian</label>
+                        <input type="text" class="form-control" id="nama_tarian" name="nama_tarian" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="kota_asal">Kota Asal</label>
+                        <select class="form-control" id="kota_asal" name="kota_asal" required>
+                            <option value="">Pilih Kota/Kabupaten</option>
+                            <option value="Cilacap">Cilacap</option>
+                            <option value="Banyumas">Banyumas</option>
+                            <option value="Purbalingga">Purbalingga</option>
+                            <option value="Banjarnegara">Banjarnegara</option>
+                            <option value="Kebumen">Kebumen</option>
+                            <option value="Purworejo">Purworejo</option>
+                            <option value="Wonosobo">Wonosobo</option>
+                            <option value="Magelang">Magelang</option>
+                            <option value="Boyolali">Boyolali</option>
+                            <option value="Klaten">Klaten</option>
+                            <option value="Sukoharjo">Sukoharjo</option>
+                            <option value="Wonogiri">Wonogiri</option>
+                            <option value="Karanganyar">Karanganyar</option>
+                            <option value="Sragen">Sragen</option>
+                            <option value="Grobogan">Grobogan</option>
+                            <option value="Blora">Blora</option>
+                            <option value="Rembang">Rembang</option>
+                            <option value="Pati">Pati</option>
+                            <option value="Kudus">Kudus</option>
+                            <option value="Jepara">Jepara</option>
+                            <option value="Demak">Demak</option>
+                            <option value="Semarang">Semarang</option>
+                            <option value="Temanggung">Temanggung</option>
+                            <option value="Kendal">Kendal</option>
+                            <option value="Batang">Batang</option>
+                            <option value="Pekalongan">Pekalongan</option>
+                            <option value="Pemalang">Pemalang</option>
+                            <option value="Tegal">Tegal</option>
+                            <option value="Brebes">Brebes</option>
+                            <option value="Surakarta">Surakarta (Solo)</option>
+                            <option value="Salatiga">Salatiga</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="deskripsi">Deskripsi</label>
+                        <textarea class="form-control" id="deskripsi" name="deskripsi" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="gambar">Gambar</label>
+                        <input type="file" class="form-control-file" id="gambar" name="gambar" accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Edit Tarian -->
+<div class="modal fade" id="editTarianModal" tabindex="-1" role="dialog" aria-labelledby="editTarianModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form method="POST" action="{{ url_for('tarian.edit', id='') }}" enctype="multipart/form-data">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editTarianModalLabel">Edit Tarian</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="edit_nama_tarian">Nama Tarian</label>
+                        <input type="text" class="form-control" id="edit_nama_tarian" name="nama_tarian" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_kota_asal">Kota Asal</label>
+                        <select class="form-control" id="edit_kota_asal" name="kota_asal" required>
+                            <option value="">Pilih Kota/Kabupaten</option>
+                            <option value="Cilacap">Cilacap</option>
+                            <option value="Banyumas">Banyumas</option>
+                            <option value="Purbalingga">Purbalingga</option>
+                            <option value="Banjarnegara">Banjarnegara</option>
+                            <option value="Kebumen">Kebumen</option>
+                            <option value="Purworejo">Purworejo</option>
+                            <option value="Wonosobo">Wonosobo</option>
+                            <option value="Magelang">Magelang</option>
+                            <option value="Boyolali">Boyolali</option>
+                            <option value="Klaten">Klaten</option>
+                            <option value="Sukoharjo">Sukoharjo</option>
+                            <option value="Wonogiri">Wonogiri</option>
+                            <option value="Karanganyar">Karanganyar</option>
+                            <option value="Sragen">Sragen</option>
+                            <option value="Grobogan">Grobogan</option>
+                            <option value="Blora">Blora</option>
+                            <option value="Rembang">Rembang</option>
+                            <option value="Pati">Pati</option>
+                            <option value="Kudus">Kudus</option>
+                            <option value="Jepara">Jepara</option>
+                            <option value="Demak">Demak</option>
+                            <option value="Semarang">Semarang</option>
+                            <option value="Temanggung">Temanggung</option>
+                            <option value="Kendal">Kendal</option>
+                            <option value="Batang">Batang</option>
+                            <option value="Pekalongan">Pekalongan</option>
+                            <option value="Pemalang">Pemalang</option>
+                            <option value="Tegal">Tegal</option>
+                            <option value="Brebes">Brebes</option>
+                            <option value="Surakarta">Surakarta (Solo)</option>
+                            <option value="Salatiga">Salatiga</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_deskripsi">Deskripsi</label>
+                        <textarea class="form-control" id="edit_deskripsi" name="deskripsi" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit_gambar">Gambar</label>
+                        <input type="file" class="form-control-file" id="edit_gambar" name="gambar" accept="image/*">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Konfirmasi Hapus -->
+<div class="modal fade" id="deleteTarianModal" tabindex="-1" role="dialog" aria-labelledby="deleteTarianModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteTarianModalLabel">Konfirmasi Hapus</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>Apakah Anda yakin ingin menghapus tarian "<span id="tarianNameToDelete"></span>"?</p>
+                <p class="text-danger">Tindakan ini tidak dapat dibatalkan!</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                <form id="deleteTarianForm" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Ya, Hapus</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function openEditTarianModal(id, nama, deskripsi, kota_asal) {
+    var form = document.getElementById('editTarianModal').querySelector('form');
+    form.action = "{{ url_for('tarian.edit', id='') }}" + id;
+    document.getElementById('edit_nama_tarian').value = nama;
+    document.getElementById('edit_kota_asal').value = kota_asal;
+    document.getElementById('edit_deskripsi').value = deskripsi;
+}
+
+function openDeleteTarianModal(id, nama) {
+    var form = document.getElementById('deleteTarianForm');
+    form.action = "{{ url_for('tarian.delete', id='') }}" + id;
+    document.getElementById('tarianNameToDelete').textContent = nama;
+}
+</script>
+{% endblock %} 
